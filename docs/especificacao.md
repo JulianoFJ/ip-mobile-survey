@@ -28,7 +28,7 @@
 15. [Segurança, LGPD e licenças](#15-segurança-lgpd-e-licenças)
 16. [GitHub: criação do repositório, branches e fluxo de trabalho](#16-github-criação-do-repositório-branches-e-fluxo-de-trabalho)
 17. [CI/CD](#17-cicd)
-18. [Roadmap de desenvolvimento (sprints)](#18-roadmap-de-desenvolvimento-sprints)
+18. [Roadmap de desenvolvimento](#18-roadmap-de-desenvolvimento)
 19. [Itens críticos](#19-itens-críticos)
 20. [Riscos](#20-riscos)
 21. [Glossário](#21-glossário)
@@ -40,7 +40,7 @@
 
 ### 1.1 Propósito
 
-Construir uma plataforma que recebe capturas móveis (imagens 360°, trajetória GNSS/RTK e, opcionalmente, LiDAR). A plataforma processa essas capturas em nuvem e entrega, por poste e por vão, os atributos estruturais da rede de iluminação pública, associados ao cadastro e com nível de confiança declarado.
+Construir uma plataforma que recebe capturas móveis (vídeo ou fotos 360° com a trajetória GNSS da câmera ou do celular; RTK e LiDAR opcionais, ver [ADR 0009](adr/0009-captura-por-video-360.md)). A plataforma processa essas capturas em nuvem e entrega, por poste e por vão, os atributos estruturais da rede de iluminação pública, associados ao cadastro e com nível de confiança declarado.
 
 ### 1.2 Escopo do MVP (v0.x)
 
@@ -796,22 +796,37 @@ Cache de dependências do `uv` entre execuções. Tempo-alvo do CI de PR: **meno
 
 ---
 
-## 18. Roadmap de desenvolvimento (sprints)
+## 18. Roadmap de desenvolvimento
 
-Sprints de 2 semanas. Cada sprint tem uma **Definição de Pronto (DoD)** objetiva.
+> **Revisado em 03/12/2026** ([ADR 0009](adr/0009-captura-por-video-360.md)). O plano original em sprints S0–S7 (COLMAP, KITTI-360, RTK) ficou para trás: o que existe hoje saiu de fotos 360° do Panoramax com detecção zero-shot. O novo plano mira um levantamento como o do Street Census (vídeo de câmera 360° comum, detecção e medição automáticas, mapa e planilha), com foco em IP (ADR 0006), e incorpora o backlog da [avaliação técnica de 21/11/2026](avaliacao-tecnica-2026-11-21.md) (códigos GEO, REV, REP, VAL, AST, APP, OPS, CONF).
 
-| Sprint | Entregas | DoD |
+### 18.1 Onde estamos (03/12/2026)
+
+| Pronto e testado | Só na demonstração | Não existe |
 |---|---|---|
-| **S0 — Fundação** | Repositório, rulesets, CI, pre-commit, estrutura de pastas, `docker compose` (PostGIS, MinIO, Prefect), settings, logging, ADRs 0001–0005, README | `make up && make test` funciona numa máquina limpa em menos de 30 min; CI verde |
-| **S1 — Domínio e dados** | Entidades e contratos (§6), migrações iniciais, repositórios PostGIS, storage S3, perfis de sensor, malha NBR 5101 em `domain/nbr5101` | Testes de propriedade da malha (D ≤ 3 m, N correto); integração com testcontainers |
-| **S2 — Fontes e visualização** | Adaptadores Mapillary e KITTI-360; P0–P3 (ingest, trajectory, segment, frames); visualizador web (mapa + panorama) | Uma sequência do Mapillary em BH e uma do KITTI-360 visíveis no mapa com poses |
-| **S3 — Extração geométrica** | Adaptadores Toronto-3D/Paris-Lille-3D; P8 (eixo do poste, altura, inclinação) sobre nuvens rotuladas; benchmark v0 | Métricas de altura publicadas no benchmark; página `docs/algorithms/pole-axis.md` |
-| **S4 — Reconstrução em GPU** | Contêiner `worker-gpu`; P4 (anonimização) e P5 (COLMAP) por segmento em spot com checkpoint; medição de GPU-h/km | Segmento do KITTI-360 reconstruído; GPU-h/km e custo registrados; retomada após interrupção simulada testada |
-| **S5 — Detecção e associação** | P6 (detector Apache-2.0 + SAM 2), P7 (lift), P9 (associação ao cadastro), P10 (merge) | Recall/precisão de postes medidos no KITTI-360 e em Amsterdã; relatório de divergências gerado |
-| **S6 — Revisão e exportação** | Fila de revisão humana na web, auditoria, P11 (relatórios, GeoPackage) | Analista revisa 100 postes em menos de 30 min; exportação aberta no QGIS sem erro |
-| **S7 — Captura própria (piloto BH)** | `OwnCaptureSource`, perfil Insta360 X5 + RTK, campanha de 1–2 km com verdade de campo | **Metas da §9.2 medidas em dados próprios** → decisão go/no-go para escala |
+| Vistas planas do panorama, detecção em ângulos e junção entre vistas, OWLv2 zero-shot | Web lendo JSON estático gerado por `scripts/export_web_demo.py` | Ingestão de captura própria (vídeo ou fotos) |
+| Chão segmentado (OneFormer) e larguras da via | Revisões guardadas no navegador | API além de `/health`, banco, storage |
+| Triangulação com fotos vizinhas | Fusão de fontes dentro do script | Consolidação de observações em postes únicos |
+| Cadastro BDGD (17 cidades), malha OSM, contrato B–AW e exportação .xlsx | | Manifesto de execução e cache verificado |
+| Módulo web (mapa, panorama, revisão, relatório, "Nova inspeção") | | Benchmark de campo |
 
-**Paralelo a partir de S3:** rotulagem de imagens (CVAT) de postes/braços/luminárias brasileiros, com meta de 2.000 instâncias até S5.
+### 18.2 Fases
+
+Cada fase fecha com uma condição de saída verificável. As fases B e C podem andar em paralelo à A depois de A2.
+
+| Fase | Entregas | Condição de saída |
+|---|---|---|
+| **A — Ponta a ponta com vídeo 360°** | **A0** contratos geométricos: agrupamento por distância real (GEO-01) e CRS métrico (GEO-02). **A1** ingestão de vídeo equirretangular com telemetria CAMM, GPMF ou GPX, e de sequência de fotos 360° com GPS; perfil `insta360-x3`; manifesto de ingestão (REP-01). **A2** trajetória suavizada, rumo pelo deslocamento, quadros a cada 3 m sem paradas. **A3** rastreamento dos postes entre quadros, triangulação com N vistas, consolidação em poste único com as observações preservadas (AST-01, REV-01). **A4** caso de uso `processar` (APP-01): vídeo → pontos de IP → JSON da web e planilha B–AW, no lugar do script de demonstração | Um trecho público de ~1 km (vídeo reconstituído do Panoramax) e, assim que houver, um trecho gravado com a X3 aparecem no mapa como postes únicos, com recall medido contra contagem manual do trecho |
+| **B — Plataforma** | Esquema PostGIS e migrações (#4), repositórios (#5), storage S3/MinIO (#6), testes de integração (#9). API de campanhas, capturas, execuções, pontos e revisões. Upload real no assistente "Nova inspeção" e processamento em segundo plano. Revisão persistida com histórico e propagada aos atributos derivados (REV-02, REV-03). Servidor de teste (#32) | Subir um vídeo pela web, acompanhar a execução, revisar, exportar e reabrir a inspeção no mesmo estado, sem terminal (OPS-01) |
+| **C — Detector próprio** | Rótulos tirados da tela de revisão mais pré-rótulos do zero-shot no CVAT. Ajuste fino do RT-DETR (Apache-2.0) com classes brasileiras: poste, braço, luminária LED, luminária convencional, refletor. Inferência ONNX em GPU na nuvem. Retreino do chão com imagens próprias (pendência do ADR 0008) | Precisão e recall acima do zero-shot no conjunto de avaliação separado por trecho; tempo e custo por km medidos |
+| **D — Atributos de IP e confronto** | Luminárias por poste, LED ou não, projeção e inclinação do braço, lâmpada acesa de dia, árvore cobrindo a luminária. Confronto com o cadastro do município ou da BDGD e relatório de divergências (#14). Score, confiança e validação separados na interface e na planilha (CONF-01) | Colunas B–AW preenchidas com origem, método e estado de validação; divergências listadas por ponto |
+| **E — Validação, entregáveis e escala** | Protocolo de campo e benchmark por atributo (VAL-01, VAL-02). KMZ, PDF com ficha e foto de cada ponto, GeoPackage. Anonimização de rostos e placas (LGPD). Custo de GPU por km sob controle | Campanha piloto entregue por completo, com erro e cobertura por atributo publicados |
+
+### 18.3 Dependências externas
+
+- **Captura com a Insta360 X3:** 1–2 km em BH, com GPS do celular ativo no aplicativo e contagem manual dos postes do trecho. Destrava a condição de saída final da fase A e todas as métricas da fase E.
+- **Verdade de campo** (fase E): alturas com trena laser ou hipsômetro, larguras com trena, posição de alguns postes com GNSS de precisão.
+- **GPU na nuvem** (fase C).
 
 ---
 
@@ -819,8 +834,8 @@ Sprints de 2 semanas. Cada sprint tem uma **Definição de Pronto (DoD)** objeti
 
 Os itens abaixo, se falharem, invalidam o produto. Cada um tem um responsável e um teste dedicado.
 
-1. **Sincronismo de tempo câmera ↔ GNSS:** um erro de 100 ms a 30 km/h equivale a 0,83 m. Teste do poste isolado nos dois sentidos em toda campanha.
-2. **Precisão da trajetória (RTK FIX):** sem FIX, a precisão métrica não existe. O pipeline deve marcar e excluir trechos sem FIX dos cálculos de precisão.
+1. **Sincronismo de tempo câmera ↔ GNSS:** um erro de 100 ms a 30 km/h equivale a 0,83 m. Teste do poste isolado nos dois sentidos em toda campanha. Com GPS de câmera ou celular (ADR 0009), a defasagem do relógio é parâmetro da captura e sai desse teste.
+2. **Precisão da trajetória:** com RTK FIX, a precisão é centimétrica; sem RTK (ADR 0009), é a do GPS de consumo (3 a 5 m). O pipeline marca a origem e a incerteza da trajetória em cada trecho e não mistura os dois casos nas métricas de precisão.
 3. **Consistência de CRS e unidades:** um erro aqui é silencioso e catastrófico. Tipos dedicados (`ProjectedPoint` com CRS) e testes de ida e volta.
 4. **Verdade de campo:** sem medição independente em BH, nenhuma métrica é confiável. Fazer antes de S7.
 5. **Reprodutibilidade:** hashes, versões e parâmetros em todo artefato. Sem isso, o resultado não se sustenta em disputa contratual.
