@@ -10,10 +10,15 @@ updates:
     directory: /infra
     schedule: { interval: monthly }
   # Front (web/): mesmas versões do Ignis (ADR 0007). Atualizações de versão vêm agrupadas
-  # e mensais, para subir junto com o portal; alertas de segurança continuam imediatos.
+  # e mensais, só minor e patch. Major (Next 16, Tailwind 4, TypeScript 7...) quebra a
+  # paridade e sobe junto com o portal, à mão. Alertas de segurança continuam imediatos.
   - package-ecosystem: npm
     directory: /web
     schedule: { interval: monthly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       web:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
