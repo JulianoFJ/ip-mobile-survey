@@ -16,6 +16,8 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "openpyxl>=3.1",
     "pyarrow>=18",
+    "pyyaml>=6.0",
+    "defusedxml>=0.7",
 ]
 
 [project.scripts]
@@ -27,6 +29,12 @@ vision = [
     "scipy>=1.14",
     "torch>=2.5",
     "transformers>=4.46",
+]
+
+# Ingestão de vídeo 360° (ADR 0009). PyAV traz o FFmpeg LGPL embutido nas wheels.
+video = [
+    "av>=14",
+    "pillow>=11",
 ]
 
 [dependency-groups]
@@ -42,6 +50,8 @@ dev = [
     "pip-licenses>=5.0",
     "pip-audit>=2.7",
     "types-openpyxl>=3.1.5.20261017",
+    "types-pyyaml>=6.0.12.20261122",
+    "types-defusedxml>=0.7.0.20260504",
 ]
 docs = [
     "mkdocs-material>=9.5",
@@ -79,6 +89,8 @@ convention = "google"
 # Extra opcional `vision`: torch/transformers/PIL só são importados ao usar o detector.
 "src/ipsurvey/adapters/detection/owlv2.py" = ["PLC0415"]
 "src/ipsurvey/adapters/segmentation/oneformer.py" = ["PLC0415"]
+"src/ipsurvey/adapters/sources/video.py" = ["PLC0415"]
+"src/ipsurvey/adapters/sources/photos.py" = ["PLC0415"]
 "benchmarks/**" = ["D"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]

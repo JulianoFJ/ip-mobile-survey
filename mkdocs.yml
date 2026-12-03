@@ -47,4 +47,5 @@ nav:
       - Fusão de fontes: algorithms/fusao-fontes.md
       - Larguras da via: algorithms/larguras-da-via.md
       - Triangulação: algorithms/triangulacao.md
+      - Ingestão de vídeo 360°: algorithms/ingestao-video.md
   - Bases de dados: datasets.md

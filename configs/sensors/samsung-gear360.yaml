@@ -1,0 +1,11 @@
+# Samsung Gear 360 (SM-C200). Usada nas sequências públicas do Panoramax que servem de vídeo
+# reconstituído (benchmarks/golden/salvador-gear360-v0.yaml). Câmera dupla olho de peixe como a
+# Insta360 X3, sem GPS interno: a posição vem do celular.
+id: samsung-gear360
+description: Samsung Gear 360 (2016), fotos 7776 × 3888, GPS do celular
+camera_model: equirectangular
+width: 7776
+height: 3888
+rolling_shutter: true
+gnss: phone
+telemetry: [gpx, exif]
