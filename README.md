@@ -1,8 +1,9 @@
 # ip-mobile-survey
 
 Plataforma de levantamento móvel de ativos de iluminação pública (Houer Consultoria e Concessões).
-Recebe capturas 360° + GNSS/RTK (+ LiDAR), processa em nuvem e entrega atributos por poste e por vão,
-com nível de confiança declarado.
+Recebe vídeo ou fotos 360° de câmera comum (Insta360, GoPro Max) com o GPS da câmera ou do celular,
+processa em nuvem e entrega um registro por ponto de IP (planilha B–AW), com origem e confiança de cada
+campo. RTK e LiDAR são opcionais ([ADR 0009](docs/adr/0009-captura-por-video-360.md)).
 
 A **fonte de verdade técnica** é [`docs/especificacao.md`](docs/especificacao.md).
 
@@ -46,4 +47,7 @@ As regras de dependência entre camadas são verificadas por `make arch` (import
 
 ## Status
 
-Sprint 0 (Fundação). Ver o roadmap em §18 da especificação.
+Protótipo de pesquisa com demonstração web. Pronto: geometria do panorama, detecção zero-shot,
+larguras da via, triangulação, cadastro BDGD e planilha B–AW. Em andamento: **fase A**, ponta a ponta
+com vídeo 360° (ingestão, trajetória, postes únicos). Roadmap na §18 da
+[especificação](docs/especificacao.md#18-roadmap-de-desenvolvimento).
