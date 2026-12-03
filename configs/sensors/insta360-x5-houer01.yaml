@@ -1,11 +1,12 @@
+# Insta360 X5 com GNSS RTK externo (perfil previsto na especificação v0.1, §6.3).
 id: insta360-x5-houer01
-camera:
-  model: equirectangular
-  width: 7680
-  height: 3840
-  rolling_shutter: true
-gnss:
-  type: rtk
-  antenna_offset_m: {x: 0.00, y: 0.00, z: 0.12}   # antena → centro óptico
-lidar: null
-time_sync: gnss_pps   # gnss_pps | event_marker | manual_clock
+description: Insta360 X5 com GNSS RTK, sincronismo por PPS
+camera_model: equirectangular
+width: 7680
+height: 3840
+rolling_shutter: true
+gnss: rtk
+antenna_offset_m: [0.00, 0.00, 0.12]   # antena → centro óptico (x, y, z)
+telemetry: [gpx]
+notes:
+  - "Sincronismo de tempo por PPS do GNSS (gnss_pps)."

@@ -1,6 +1,7 @@
 """Portas (interfaces) da aplicação. Implementações concretas ficam em `adapters/`."""
 
 from collections.abc import Iterable, Sequence
+from pathlib import Path
 from typing import BinaryIO, Protocol
 from uuid import UUID
 
@@ -8,6 +9,13 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ipsurvey.domain.cadastre import CadastrePoint, RoadWay
+from ipsurvey.domain.capture import (
+    ExtractedImage,
+    GeoPhoto,
+    MediaInfo,
+    SensorProfile,
+    TelemetryTrack,
+)
 from ipsurvey.domain.detection import Detection2D
 from ipsurvey.domain.inspection import InspectionPoint
 from ipsurvey.domain.models import Capture, PoleObservation
@@ -92,4 +100,52 @@ class GroundSegmenter(Protocol):
 
     def segment(self, image: NDArray[np.uint8]) -> NDArray[np.uint8]:
         """Rótulos `GroundClass` por pixel (H × W, uint8)."""
+        ...
+
+
+class TelemetryReader(Protocol):
+    """Lê uma trilha GPS (embutida no vídeo ou num arquivo à parte)."""
+
+    def read(self, path: Path) -> TelemetryTrack:
+        """Trilha lida de `path`."""
+        ...
+
+
+class VideoReader(Protocol):
+    """Lê e decodifica vídeo 360° equirretangular."""
+
+    def probe(self, path: Path) -> MediaInfo:
+        """Dimensões, duração e instante de início, sem decodificar."""
+        ...
+
+    def frame_times(self, path: Path) -> list[float]:
+        """Instante de cada quadro (s), em ordem de apresentação."""
+        ...
+
+    def extract(
+        self,
+        path: Path,
+        indices: Sequence[int],
+        dest: Path,
+        *,
+        max_width: int | None,
+        quality: int,
+    ) -> list[ExtractedImage]:
+        """Grava em `dest` os quadros de índice `indices` como JPEG."""
+        ...
+
+
+class PhotoReader(Protocol):
+    """Lê posição e instante de uma foto 360°."""
+
+    def read(self, path: Path) -> GeoPhoto:
+        """Metadados da foto em `path`."""
+        ...
+
+
+class SensorProfileSource(Protocol):
+    """Perfis de sensor versionados (`configs/sensors`)."""
+
+    def get(self, profile_id: str) -> SensorProfile:
+        """Perfil pelo id."""
         ...

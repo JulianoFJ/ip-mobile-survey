@@ -1,0 +1,15 @@
+# Insta360 X3 (ADR 0009). Sem GPS interno: a posição vem do celular pareado pelo aplicativo
+# da Insta360 (ou do controle remoto com GPS) e fica no .insv. O pipeline recebe o MP4
+# equirretangular exportado no Insta360 Studio, com trilha CAMM se o Studio a gravar, ou um GPX.
+id: insta360-x3
+description: Insta360 X3, vídeo 5.7K equirretangular exportado no Insta360 Studio
+camera_model: equirectangular
+width: 5760
+height: 2880
+rolling_shutter: true
+gnss: phone
+gnss_rate_hz: 1
+telemetry: [camm, gpx]
+notes:
+  - Confirmar com a câmera se o MP4 exportado sai com trilha CAMM (ADR 0009, item 3).
+  - "Modo timelapse de fotos: 72 MP (11968 × 5984), GPS no EXIF quando o celular está pareado."

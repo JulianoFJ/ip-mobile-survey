@@ -1,0 +1,13 @@
+# GoPro Max. GPS interno (GPMF, ~18 Hz). O .360 é cubemap (EAC) em duas trilhas: o pipeline
+# recebe o MP4 equirretangular exportado no GoPro Player, que mantém a trilha GPMF.
+id: gopro-max
+description: GoPro Max, vídeo 5.6K equirretangular exportado no GoPro Player
+camera_model: equirectangular
+width: 5376
+height: 2688
+rolling_shutter: true
+gnss: camera
+gnss_rate_hz: 18
+telemetry: [gpmf, gpx]
+notes:
+  - "Timelapse de fotos (5760 × 2880): GPS no EXIF."
