@@ -22,17 +22,18 @@ A câmera disponível na Houer é uma **Insta360 X3**. Ela não tem GPS interno:
 
    O `.insv` não é lido diretamente: o analista exporta o MP4 equirretangular no Insta360 Studio. Se esse MP4 sai com CAMM, isso precisa ser **confirmado com a câmera**. O GPX cobre o caso em que não sai.
 4. **Quadros escolhidos por distância, não por tempo:** um quadro a cada 3 m por padrão, sem quadros com o veículo parado. Isso mantém a quantidade de processamento proporcional aos quilômetros, não aos minutos.
-5. **Decodificação com PyAV** (BSD, com FFmpeg LGPL embutido nas *wheels*), no extra opcional `video`, atrás de uma porta. Nada de FFmpeg compilado com GPL.
+5. **Decodificação com PyAV** (BSD), no extra opcional `video`, atrás de uma porta. A *wheel* traz o FFmpeg configurado como LGPL v3, mas inclui as bibliotecas libx264 e libx265, que são GPL. O pipeline só decodifica, com os decodificadores nativos do FFmpeg, e roda internamente no servidor, o que a §15.3 admite para GPL. Se o produto for distribuído para instalação no cliente, o PyAV precisa ser compilado contra um FFmpeg só LGPL.
 6. **Cada ingestão grava um manifesto:** identificador da execução, hashes das entradas, parâmetros normalizados, versão do pipeline e hashes dos quadros. É o primeiro passo do manifesto de processamento (REP-01) da [avaliação técnica de 21/11/2026](../avaliacao-tecnica-2026-11-21.md).
 7. **Defasagem relógio do vídeo ↔ GPS** é parâmetro explícito da captura (padrão 0 s). Ela é a maior fonte de erro sem RTK: 0,5 s a 30 km/h dão 4 m.
-8. **Até existir captura própria**, o caminho de vídeo é testado com sequências públicas do Panoramax (CC BY-SA 4.0) remontadas em MP4 + GPX ("vídeo reconstituído"). Isso exercita decodificação, alinhamento de tempo e seleção de quadros com imagens reais de ruas brasileiras. Não substitui o piloto com a X3, que continua obrigatório antes de medir precisão.
+8. **Imagem em olho de peixe duplo é recusada.** A X3 grava as duas lentes lado a lado, também em 2:1. Um `.insv` ou um MP4 exportado sem costura passaria pela verificação de proporção e estragaria tudo o que vem depois. Uma sequência pública do Panoramax marcada como 360° estava assim.
+9. **Até existir captura própria**, o caminho de vídeo é testado com sequências públicas do Panoramax (CC BY-SA 4.0) remontadas em MP4 + GPX ("vídeo reconstituído"). Isso exercita decodificação, alinhamento de tempo e seleção de quadros com imagens reais de ruas brasileiras. Não substitui o piloto com a X3, que continua obrigatório antes de medir precisão.
 
 ## Alternativas consideradas
 
 - **Manter RTK como requisito (especificação v0.1):** dá precisão melhor, mas encarece e trava o piloto, e a referência de mercado mostra que não é necessário para o cadastro.
 - **Ler o `.insv` direto:** formato fechado, costura proprietária (MediaSDK sob contrato). Fica para depois, se o volume justificar.
 - **Quadros a cada N segundos:** simples, mas desperdiça processamento em semáforos e engarrafamentos e espaça demais os quadros em vias rápidas.
-- **FFmpeg da linha de comando:** obriga instalação no sistema e, nas distribuições comuns, vem compilado com GPL. O PyAV já traz o FFmpeg LGPL embutido.
+- **FFmpeg da linha de comando:** obriga instalação no sistema e, nas distribuições comuns, vem compilado com GPL. O PyAV traz o FFmpeg embutido e expõe os quadros direto em Python.
 
 ## Consequências
 
